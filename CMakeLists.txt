@@ -29,7 +29,7 @@ juce_add_plugin(DirtyMoneyKeyFinder
     IS_MIDI_EFFECT FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
 )
-
+juce_generate_juce_header(DirtyMoneyKeyFinder)
 target_sources(DirtyMoneyKeyFinder
     PRIVATE
         Source/PluginProcessor.cpp
