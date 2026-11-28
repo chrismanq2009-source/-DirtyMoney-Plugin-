@@ -133,73 +133,75 @@ void DirtyMoneyKeyFinderAudioProcessor::analyzeAudio()
         "F#", "G", "G#", "A", "A#", "B"
     };
 
-    float bestScore = -1000.0f;
-    float secondScore = -1000.0f;
+    
+float bestScore = -1000.0f;
+float secondScore = -1000.0f;
+float thirdScore = -1000.0f;
 
-    int bestRoot = 0;
-    bool bestIsMinor = false;
+int bestRoot = 0;
+int secondRoot = 0;
+int thirdRoot = 0;
 
-    auto correlation = [&](const float* profile, int root)
+int bestMode = 0;
+int secondMode = 0;
+int thirdMode = 0;
+
+for (int root = 0; root < 12; ++root)
+{
+    for (int mode = 0; mode < 2; ++mode)
     {
-        float meanChroma = 0.0f;
-        float meanProfile = 0.0f;
+        const float score = correlation(
+            mode == 0 ? majorProfile : minorProfile,
+            root);
 
-        for (int i = 0; i < 12; ++i)
+        if (score > bestScore)
         {
-            meanChroma += chroma[i];
-            meanProfile += profile[i];
+            thirdScore = secondScore;
+            thirdRoot = secondRoot;
+            thirdMode = secondMode;
+
+            secondScore = bestScore;
+            secondRoot = bestRoot;
+            secondMode = bestMode;
+
+            bestScore = score;
+            bestRoot = root;
+            bestMode = mode;
         }
-
-        meanChroma /= 12.0f;
-        meanProfile /= 12.0f;
-
-        float numerator = 0.0f;
-        float denominatorA = 0.0f;
-        float denominatorB = 0.0f;
-
-        for (int i = 0; i < 12; ++i)
+        else if (score > secondScore)
         {
-            const float a = chroma[i] - meanChroma;
-            const float b =
-                profile[(i - root + 12) % 12] - meanProfile;
+            thirdScore = secondScore;
+            thirdRoot = secondRoot;
+            thirdMode = secondMode;
 
-            numerator += a * b;
-            denominatorA += a * a;
-            denominatorB += b * b;
+            secondScore = score;
+            secondRoot = root;
+            secondMode = mode;
         }
-
-        return numerator /
-            (std::sqrt(denominatorA * denominatorB) + 0.000001f);
-    };
-
-    for (int root = 0; root < 12; ++root)
-    {
-        for (int mode = 0; mode < 2; ++mode)
+        else if (score > thirdScore)
         {
-            const float score = correlation(
-                mode == 0 ? majorProfile : minorProfile,
-                root);
-
-            if (score > bestScore)
-            {
-                secondScore = bestScore;
-                bestScore = score;
-                bestRoot = root;
-                bestIsMinor = (mode == 1);
-            }
-            else if (score > secondScore)
-            {
-                secondScore = score;
-            }
+            thirdScore = score;
+            thirdRoot = root;
+            thirdMode = mode;
         }
     }
+}
 
-    detectedKey = noteNames[bestRoot];
-    detectedScale = bestIsMinor ? "MINOR" : "MAJOR";
+detectedKey = noteNames[bestRoot];
+detectedScale = bestMode == 1 ? "MINOR" : "MAJOR";
 
-    detectedConfidence = juce::jlimit(
-        0.0f, 100.0f,
-        (bestScore + 1.0f) * 50.0f);
+alternativeKeyOne =
+    juce::String(noteNames[secondRoot]) +
+    (secondMode == 1 ? " MINOR" : " MAJOR");
+
+alternativeKeyTwo =
+    juce::String(noteNames[thirdRoot]) +
+    (thirdMode == 1 ? " MINOR" : " MAJOR");
+
+detectedConfidence = juce::jlimit(
+    0.0f, 100.0f,
+    (bestScore + 1.0f) * 50.0f);
+
 }
 
 juce::AudioProcessorEditor*
