@@ -5,7 +5,8 @@
 #include "PluginProcessor.h"
 
 class DirtyMoneyKeyFinderAudioProcessorEditor
-    : public juce::AudioProcessorEditor
+    : public juce::AudioProcessorEditor,
+      private juce::Timer
 {
 public:
     explicit DirtyMoneyKeyFinderAudioProcessorEditor(
@@ -17,6 +18,8 @@ public:
     void resized() override;
 
 private:
+    void timerCallback() override;
+
     DirtyMoneyKeyFinderAudioProcessor& audioProcessor;
 
     juce::Label titleLabel;
