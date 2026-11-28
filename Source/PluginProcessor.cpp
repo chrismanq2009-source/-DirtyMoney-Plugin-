@@ -133,7 +133,40 @@ void DirtyMoneyKeyFinderAudioProcessor::analyzeAudio()
         "F#", "G", "G#", "A", "A#", "B"
     };
 
-    
+ 
+auto correlation = [&](const float* profile, int root)
+{
+    float meanChroma = 0.0f;
+    float meanProfile = 0.0f;
+
+    for (int i = 0; i < 12; ++i)
+    {
+        meanChroma += chroma[i];
+        meanProfile += profile[i];
+    }
+
+    meanChroma /= 12.0f;
+    meanProfile /= 12.0f;
+
+    float numerator = 0.0f;
+    float denominatorA = 0.0f;
+    float denominatorB = 0.0f;
+
+    for (int i = 0; i < 12; ++i)
+    {
+        const float a = chroma[i] - meanChroma;
+        const float b =
+            profile[(i - root + 12) % 12] - meanProfile;
+
+        numerator += a * b;
+        denominatorA += a * a;
+        denominatorB += b * b;
+    }
+
+    return numerator /
+        (std::sqrt(denominatorA * denominatorB) + 0.000001f);
+};
+   
 float bestScore = -1000.0f;
 float secondScore = -1000.0f;
 float thirdScore = -1000.0f;
