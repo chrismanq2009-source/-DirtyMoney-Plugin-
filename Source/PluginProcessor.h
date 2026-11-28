@@ -3,6 +3,7 @@
 
 #include <JuceHeader.h>
 #include <array>
+#include <atomic>
 
 class DirtyMoneyKeyFinderAudioProcessor
     : public juce::AudioProcessor
@@ -41,13 +42,33 @@ public:
     void setStateInformation(const void* data,
                              int sizeInBytes) override;
 
-    juce::String detectedKey = "Analyzing...";
-    juce::String detectedScale = "";
+    juce::String detectedKey = "WAITING";
+    juce::String detectedScale = "MAJOR";
+
     float detectedConfidence = 0.0f;
 
+    void analyzeAudio();
+
 private:
-    juce::dsp::FFT fft { 12 };
-    juce::AudioBuffer<float> analysisBuffer;
+    static constexpr int fftOrder = 12;
+    static constexpr int fftSize = 1 << fftOrder;
+
+    juce::dsp::FFT fft { fftOrder };
+
+    juce::dsp::WindowingFunction<float> window {
+        fftSize,
+        juce::dsp::WindowingFunction<float>::hann
+    };
+
+    std::array<float, fftSize * 2> fftData {};
+
+    int writePosition = 0;
+
+    double currentSampleRate = 44100.0;
+
+    std::atomic<bool> analysisReady { false };
+
+    std::array<float, 12> chroma {};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(
         DirtyMoneyKeyFinderAudioProcessor
