@@ -77,6 +77,7 @@ DirtyMoneyKeyFinderAudioProcessorEditor(
     startTimerHz(5);
 }
 
+
 void DirtyMoneyKeyFinderAudioProcessorEditor::timerCallback()
 {
     keyLabel.setText(
@@ -87,12 +88,24 @@ void DirtyMoneyKeyFinderAudioProcessorEditor::timerCallback()
         audioProcessor.detectedScale,
         juce::dontSendNotification);
 
+    alternativeOne.setText(
+        audioProcessor.alternativeKeyOne,
+        juce::dontSendNotification);
+
+    alternativeTwo.setText(
+        audioProcessor.alternativeKeyTwo,
+        juce::dontSendNotification);
+
     if (audioProcessor.detectedKey == "WAITING")
+    {
         modeLabel.setText(
             "LISTENING FOR AUDIO",
             juce::dontSendNotification);
+    }
 
     repaint();
+}
+
 }
 
 void DirtyMoneyKeyFinderAudioProcessorEditor::paint(
