@@ -43,9 +43,12 @@ public:
                              int sizeInBytes) override;
 
     juce::String detectedKey = "WAITING";
-    juce::String detectedScale = "MAJOR";
+juce::String detectedScale = "MAJOR";
 
-    float detectedConfidence = 0.0f;
+juce::String alternativeKeyOne = "--";
+juce::String alternativeKeyTwo = "--";
+
+float detectedConfidence = 0.0f;
 
     void analyzeAudio();
 
