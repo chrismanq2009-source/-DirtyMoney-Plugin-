@@ -106,7 +106,7 @@ void DirtyMoneyKeyFinderAudioProcessorEditor::timerCallback()
     repaint();
 }
 
-}
+
 
 void DirtyMoneyKeyFinderAudioProcessorEditor::paint(
     juce::Graphics& g)
